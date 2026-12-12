@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="style.css?v=player1">
 <link rel="stylesheet" href="studio.css?v=29">
 <link rel="stylesheet" href="wow.css?v=3">
-<script src="player.js?v=39" defer></script>
+<script src="player.js?v=41" defer></script>
 <script src="beat.js?v=1" defer></script>
 <script src="wow.js?v=4" defer></script>
-<script type="module" src="scene3d.js?v=16"></script>
+<script type="module" src="scene3d.js?v=17"></script>
 </head>
 <body>
 <div class="fx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -32,8 +32,10 @@
 <script>(function () {
   var gl = false;
   try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (gl) {
     document.body.classList.add('boot3d', 'view-room');
+    if (!location.hash && !reduce) document.body.classList.add('opening');
     setTimeout(function () { if (!document.body.classList.contains('has-3d')) document.body.classList.remove('boot3d'); }, 12000);
   } else if (!location.hash) {
     document.body.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "show-about" : "opening");
@@ -42,9 +44,10 @@
 <section class="hero" aria-labelledby="cover-title">
 <div class="music-air" aria-hidden="true"><span style="--lane:9%;--period:42s;--phase:-8s">♪</span><span style="--lane:22%;--period:55s;--phase:-36s">♫</span><span style="--lane:43%;--period:49s;--phase:-4s">♪</span><span style="--lane:63%;--period:57s;--phase:-47s">♩</span><span style="--lane:79%;--period:45s;--phase:-16s">♫</span><span style="--lane:93%;--period:52s;--phase:-30s">♪</span></div>
 <div class="rays" aria-hidden="true"></div>
-<div class="jewel">
-  <div class="record" aria-hidden="true"></div>
-  <div class="cover-copy"><h1 id="cover-title">ViewBook<br><em>by A04</em></h1><span>Let’s Play!</span></div>
+<div class="jewel cover-jewel">
+  <img class="cover-art" src="pages/cover-case.webp" alt="" width="945" height="866" draggable="false">
+  <i class="cover-spin" aria-hidden="true"></i>
+  <h1 id="cover-title" class="sr">ViewBook by A04 — Let’s Play!</h1>
 </div>
 <div class="flash" aria-hidden="true"></div>
 </section>

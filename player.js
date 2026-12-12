@@ -3,44 +3,30 @@ const sound = document.querySelector('#sound');
 music.volume = 0.35;
 let musicEnabled = true;
 
-// Shown only when the browser blocked autoplay: music is "on" but waiting for a first tap.
-const musicHint = document.createElement('p');
-musicHint.className = 'music-hint';
-musicHint.setAttribute('role', 'status');
-musicHint.textContent = '♪ Tap anywhere to turn on the music';
-document.body.append(musicHint);
-
 function updateSound() {
-  const waiting = musicEnabled && music.paused;
   sound.setAttribute('aria-pressed', String(musicEnabled));
   sound.setAttribute('aria-label', 'Background music');
-  sound.title = !musicEnabled ? 'Turn music on' : waiting ? 'Start the music' : 'Turn music off';
-  document.body.classList.toggle('music-waiting', waiting && autoplayTried && !music.error);
+  sound.title = musicEnabled ? 'Turn music off' : 'Turn music on';
 }
 
-let autoplayTried = false;
 function startMusic() {
-  if (!musicEnabled || !music.paused) return;
-  const attempt = music.play();
-  if (attempt) attempt.then(updateSound, () => { autoplayTried = true; updateSound(); });
+  if (musicEnabled && music.paused) music.play().catch(() => {});
 }
 
 function startOnInteraction(event) {
   if (!sound.contains(event.target)) startMusic();
 }
 
+// One button, one meaning: on <-> off. If the browser is still holding the
+// music back, any other tap or click starts it.
 sound.addEventListener('click', () => {
-  // If music is on but the browser has not let it start yet, this tap starts it.
-  if (musicEnabled && music.paused) { startMusic(); return; }
   musicEnabled = !musicEnabled;
   updateSound();
   if (musicEnabled) startMusic();
   else music.pause();
 });
-// Any first gesture counts: some phones do not send "click" from the 3D room.
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(type =>
   document.addEventListener(type, startOnInteraction, { capture: true, passive: true }));
-['playing', 'pause', 'error'].forEach(type => music.addEventListener(type, updateSound));
 updateSound();
 startMusic();
 
@@ -462,13 +448,23 @@ aboutNext.addEventListener('click', () => {
 });
 
 if (document.body.classList.contains('opening')) {
-  const intro = setTimeout(revealAbout, 2950);
+  // The cover stays at least 2.95 s, and in 3D mode also until the room is ready (max 12 s)
+  let coverTimeUp = false, roomReady = !document.body.classList.contains('boot3d');
+  const maybeReveal = () => { if (coverTimeUp && roomReady) revealAbout(); };
+  const intro = setTimeout(() => { coverTimeUp = true; maybeReveal(); }, 2950);
+  const roomWait = setTimeout(() => { roomReady = true; maybeReveal(); }, 12000);
+  document.addEventListener('vb:3d-ready', () => { roomReady = true; maybeReveal(); }, { once: true });
   function revealAbout() {
-    clearTimeout(intro);
+    if (!document.body.classList.contains('opening')) return;
+    clearTimeout(intro); clearTimeout(roomWait);
     hero.removeEventListener('click', revealAbout);
     window.removeEventListener('keydown', onIntroKey);
-    document.body.classList.add('intro-out', 'show-about');
+    // with the 3D room the cover leads straight into the room; otherwise to the course page
+    const toRoom = document.body.classList.contains('boot3d') || document.body.classList.contains('has-3d');
+    document.body.classList.add('intro-out');
+    if (!toRoom) document.body.classList.add('show-about');
     document.body.classList.remove('opening');
+    document.dispatchEvent(new CustomEvent('vb:cover-done'));
     setTimeout(() => document.body.classList.remove('intro-out'), 870);
   }
   function onIntroKey(event) {

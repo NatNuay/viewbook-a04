@@ -952,6 +952,8 @@ function init() {
     loadedKey = c.key; spinTarget = 10; setVFD('play', labelOf(c.key).toUpperCase());
     loadSlide(c.card.dataset.image).then(t => { if (t) { screenMat.map = t; screenMat.needsUpdate = true; } });
     setView('monitor'); pose = 'monitor'; camPos.copy(views.monitor.pos); camTarget.copy(views.monitor.target);
+  } else if (body.classList.contains('opening')) {
+    document.addEventListener('vb:cover-done', () => { computeViews(); intro(); }, { once: true });
   } else if (!body.classList.contains('show-about') && !cards.some(c => '#' + c.dataset.key === location.hash)) intro();
   document.fonts.load('40px VBBrush').then(drawIdleScreen).catch(() => {});
   frame();
