@@ -147,6 +147,7 @@ function closeScreen() {
   if (reducedMotion.matches) { screen.close(); return; }
   screen.classList.add('closing');
   signal('screen-closing');
+  resetZoom();
   if (use3D() && screen.classList.contains('rect-mode')) {
     screen.classList.remove('bg-on');
     flipFromMonitor(false);
@@ -157,6 +158,7 @@ function closeScreen() {
 function renderDisc(card) {
   const title = card.getAttribute('aria-label');
   screenTitle.textContent = title;
+  resetZoom();
   screenImage.alt = title + ' — ViewBook page';
   screenImage.src = card.dataset.image;
   const key = card.dataset.key;
@@ -287,7 +289,7 @@ async function insert(index) {
     screen.append(sound);
     screen.showModal();
     if (screen.classList.contains('rect-mode')) {
-      flipFromMonitor(true);
+      flipFromMonitor(true).finished.then(a => a.cancel()).catch(() => {});
       void screen.offsetWidth;
       screen.classList.add('bg-on');
     }
@@ -473,3 +475,93 @@ if (document.body.classList.contains('opening')) {
   hero.addEventListener('click', revealAbout);
   window.addEventListener('keydown', onIntroKey);
 }
+
+/* ---------- Zoom inside the reader (pinch, drag, double-tap, wheel) ----------
+   Only the slide zooms, never the whole page: zooming the page on a phone could
+   trigger pull-to-refresh or run the 3D page out of memory and reload it. */
+const zoomArea = document.querySelector('.screen-art');
+const zoom = { s: 1, x: 0, y: 0 };
+const touches = new Map();
+let pinch = null, drag = null, lastTap = { t: 0, x: 0, y: 0 };
+function zoomBox() {
+  const r = zoomArea.getBoundingClientRect();
+  return { left: r.left + screenImage.offsetLeft, top: r.top + screenImage.offsetTop, w: screenImage.offsetWidth, h: screenImage.offsetHeight };
+}
+function drawZoom(smooth) {
+  const b = zoomBox();
+  zoom.x = Math.min(0, Math.max(b.w - b.w * zoom.s, zoom.x));
+  zoom.y = Math.min(0, Math.max(b.h - b.h * zoom.s, zoom.y));
+  screenImage.style.transition = smooth ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none';
+  screenImage.style.transformOrigin = '0 0';
+  screenImage.style.transform = zoom.s > 1.001 ? `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.s})` : '';
+  zoomArea.classList.toggle('is-zoomed', zoom.s > 1.001);
+}
+function zoomAt(scale, clientX, clientY, smooth) {
+  const b = zoomBox();
+  const px = (clientX - b.left - zoom.x) / zoom.s, py = (clientY - b.top - zoom.y) / zoom.s; // content point under the finger
+  zoom.s = Math.min(4, Math.max(1, scale));
+  zoom.x = clientX - b.left - zoom.s * px;
+  zoom.y = clientY - b.top - zoom.s * py;
+  if (zoom.s === 1) { zoom.x = 0; zoom.y = 0; }
+  drawZoom(smooth);
+}
+function resetZoom() {
+  zoom.s = 1; zoom.x = 0; zoom.y = 0; touches.clear(); pinch = drag = null;
+  screenImage.style.transform = ''; screenImage.style.transition = '';
+  zoomArea.classList.remove('is-zoomed');
+}
+const mid = () => { const p = [...touches.values()]; return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) }; };
+zoomArea.addEventListener('pointerdown', event => {
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  zoomArea.setPointerCapture?.(event.pointerId);
+  if (touches.size === 2) {
+    const m = mid(), b = zoomBox();
+    pinch = { d: m.d || 1, s: zoom.s, px: (m.x - b.left - zoom.x) / zoom.s, py: (m.y - b.top - zoom.y) / zoom.s };
+    drag = null;
+  } else if (touches.size === 1) {
+    drag = { x: event.clientX, y: event.clientY, zx: zoom.x, zy: zoom.y, moved: false };
+  }
+});
+zoomArea.addEventListener('pointermove', event => {
+  if (!touches.has(event.pointerId)) return;
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pinch && touches.size >= 2) {
+    const m = mid(), b = zoomBox();
+    zoom.s = Math.min(4, Math.max(1, pinch.s * m.d / pinch.d));
+    zoom.x = m.x - b.left - zoom.s * pinch.px;
+    zoom.y = m.y - b.top - zoom.s * pinch.py;
+    drawZoom(false);
+  } else if (drag) {
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) drag.moved = true;
+    if (zoom.s > 1) { zoom.x = drag.zx + dx; zoom.y = drag.zy + dy; drawZoom(false); }
+  }
+});
+function liftPointer(event) {
+  if (!touches.has(event.pointerId)) return;
+  touches.delete(event.pointerId);
+  if (touches.size < 2 && pinch) {
+    pinch = null;
+    if (zoom.s < 1.05) { zoom.s = 1; drawZoom(true); }
+    const rest = [...touches.values()][0];
+    drag = rest ? { x: rest.x, y: rest.y, zx: zoom.x, zy: zoom.y, moved: true } : null;
+    return;
+  }
+  if (event.type === 'pointerup' && drag && !drag.moved) { // double-tap toggles zoom
+    const now = performance.now();
+    if (now - lastTap.t < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 30) {
+      zoom.s > 1 ? zoomAt(1, event.clientX, event.clientY, true) : zoomAt(2.5, event.clientX, event.clientY, true);
+      lastTap.t = 0;
+    } else lastTap = { t: now, x: event.clientX, y: event.clientY };
+  }
+  drag = null;
+}
+zoomArea.addEventListener('pointerup', liftPointer);
+zoomArea.addEventListener('pointercancel', liftPointer);
+zoomArea.addEventListener('wheel', event => {
+  event.preventDefault();
+  zoomAt(zoom.s * Math.exp(-event.deltaY * (event.ctrlKey ? .01 : .0018)), event.clientX, event.clientY, false);
+}, { passive: false });
+// Safari's own pinch gesture would zoom the whole page: keep it on the slide
+['gesturestart', 'gesturechange'].forEach(type => zoomArea.addEventListener(type, event => event.preventDefault()));
+addEventListener('resize', () => { if (zoom.s > 1) drawZoom(false); });

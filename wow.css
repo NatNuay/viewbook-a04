@@ -591,3 +591,11 @@ body.has-3d, body.boot3d {
 
 /* No on-screen prompt for music: it simply starts on the first tap */
 .music-hint { display: none !important; }
+
+/* ---------- Reader zoom: only the slide zooms, never the page ---------- */
+html, body { overscroll-behavior: none; }          /* no pull-to-refresh */
+#screen { overscroll-behavior: contain; }
+.screen-art { touch-action: none; overflow: hidden; cursor: zoom-in; -webkit-user-select: none; user-select: none; }
+.screen-art.is-zoomed { cursor: grab; }
+.screen-art.is-zoomed:active { cursor: grabbing; }
+#screen-image { -webkit-user-drag: none; -webkit-touch-callout: none; }
