@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ViewBook by A04 — Engineering Exploration">
+<title>ViewBook by A04</title>
+<meta name="claude:search" content="An interactive CD-player viewbook of course slides for an engineering exploration class. Visitors pick CD cases from a 3D rack on a wooden table, insert them into a player, and view each week's slide full screen, with eject animations and looping lo-fi music. Resembles a music jukebox or album shelf.">
+<link rel="stylesheet" href="style.css?v=player1">
+<link rel="stylesheet" href="studio.css?v=29">
+<link rel="stylesheet" href="wow.css?v=3">
+<script src="player.js?v=39" defer></script>
+<script src="beat.js?v=1" defer></script>
+<script src="wow.js?v=4" defer></script>
+<script type="module" src="scene3d.js?v=16"></script>
+</head>
+<body>
+<div class="fx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fx-back" aria-hidden="true"></canvas>
+<canvas id="fx-front" aria-hidden="true"></canvas>
+<audio id="music" src="lofi.mp3" loop preload="auto"></audio>
+<button type="button" id="sound" aria-label="Background music" aria-pressed="true">
+  <svg viewBox="0 0 32 32" width="29" height="29" aria-hidden="true">
+    <path fill="currentColor" d="M3 12h5l8-7v22l-8-7H3z"/>
+    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M20 11q4 5 0 10M24 7q8 9 0 18"/>
+      <path class="slash" stroke="#fff" stroke-width="5" d="M5 4l22 24"/>
+      <path class="slash" d="M5 4l22 24"/>
+    </g>
+  </svg>
+</button>
+<script>(function () {
+  var gl = false;
+  try { var c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) {}
+  if (gl) {
+    document.body.classList.add('boot3d', 'view-room');
+    setTimeout(function () { if (!document.body.classList.contains('has-3d')) document.body.classList.remove('boot3d'); }, 12000);
+  } else if (!location.hash) {
+    document.body.classList.add(matchMedia("(prefers-reduced-motion: reduce)").matches ? "show-about" : "opening");
+  }
+})();</script>
+<section class="hero" aria-labelledby="cover-title">
+<div class="music-air" aria-hidden="true"><span style="--lane:9%;--period:42s;--phase:-8s">♪</span><span style="--lane:22%;--period:55s;--phase:-36s">♫</span><span style="--lane:43%;--period:49s;--phase:-4s">♪</span><span style="--lane:63%;--period:57s;--phase:-47s">♩</span><span style="--lane:79%;--period:45s;--phase:-16s">♫</span><span style="--lane:93%;--period:52s;--phase:-30s">♪</span></div>
+<div class="rays" aria-hidden="true"></div>
+<div class="jewel">
+  <div class="record" aria-hidden="true"></div>
+  <div class="cover-copy"><h1 id="cover-title">ViewBook<br><em>by A04</em></h1><span>Let’s Play!</span></div>
+</div>
+<div class="flash" aria-hidden="true"></div>
+</section>
+<section class="about-scene" aria-label="Engineering Exploration">
+<div class="music-air" aria-hidden="true"><span style="--lane:9%;--period:42s;--phase:-8s">♪</span><span style="--lane:22%;--period:55s;--phase:-36s">♫</span><span style="--lane:43%;--period:49s;--phase:-4s">♪</span><span style="--lane:63%;--period:57s;--phase:-47s">♩</span><span style="--lane:79%;--period:45s;--phase:-16s">♫</span><span style="--lane:93%;--period:52s;--phase:-30s">♪</span></div>
+  <div class="about-art">
+    <img src="pages/02.webp" width="1872" height="1053" alt="What is Engineer Exploration? An introduction to the course, its hands-on projects, and teamwork.">
+  </div>
+  <button class="about-next" type="button"><span class="mini-cd" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 7.5v9l7-4.5z" fill="currentColor"/></svg></span>Open the CD Player <svg class="btn-icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</section>
+<footer class="course-strip" aria-label="Course information">
+  <img class="kmutt" src="pages/kmutt-logo.webp" alt="KMUTT" width="26" height="30">
+  <div class="course-text">
+    <p class="course-title">CPE102 · Engineering Exploration</p>
+    <p class="course-meta">KMUTT · Computer Engineering · Semester 1/2026 · Section A</p>
+  </div>
+</footer>
+<main id="weeks" class="studio" aria-labelledby="week-nav">
+<div class="music-air" aria-hidden="true"><span style="--lane:9%;--period:42s;--phase:-8s">♪</span><span style="--lane:22%;--period:55s;--phase:-36s">♫</span><span style="--lane:43%;--period:49s;--phase:-4s">♪</span><span style="--lane:63%;--period:57s;--phase:-47s">♩</span><span style="--lane:79%;--period:45s;--phase:-16s">♫</span><span style="--lane:93%;--period:52s;--phase:-30s">♪</span></div>
+  <button type="button" class="members-shortcut" title="Play the Members disc" aria-label="Members: play the Members disc"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/></svg><span>Members</span></button>
+  <button type="button" class="course-info"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10.6v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.45" fill="currentColor"/></svg><span>About the Course</span></button>
+  <div class="listening-station">
+    <div class="spot" aria-hidden="true"></div>
+    <header class="station-heading">
+      <div class="title-row"><span class="eq station-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><h2 class="shelf-heading" id="week-nav">Choose a CD</h2><span class="eq station-eq flip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="station-topic" aria-hidden="true"></div>
+    </header>
+  <div class="workbench">
+    <div class="table-model" aria-hidden="true">
+      <div class="table-slab"><i class="table-leg left-leg"></i><i class="table-leg right-leg"></i></div>
+    </div>
+    <div class="deck">
+<div class="turntable" aria-hidden="true">
+  <div class="lid"></div>
+  <div class="machine">
+   <div class="tray"><div class="tray-hub"></div><div class="tray-disc"></div></div>
+   <div class="tonearm"></div><div class="speaker left"></div><div class="speaker right"></div>
+   <div class="knobs"></div><span class="power"></span>
+  </div>
+ </div>
+    </div>
+    <section class="collection" aria-labelledby="week-nav">
+      <div class="grid cd-rack">
+        <div class="cd-bin"><i class="rack-wall" aria-hidden="true"></i>
+          <button type="button" class="disc" data-key="week-8" data-image="pages/15.webp?v=5e70f47cce22" aria-label="Week 8 · The First Project Competition"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-8.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 8 · The First Project Competition</span></button>
+          <button type="button" class="disc" data-key="week-7" data-image="pages/14.webp?v=9185da0fea1e" aria-label="Week 7 · Happy Coding"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-7.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 7 · Happy Coding</span></button>
+          <button type="button" class="disc" data-key="week-6" data-image="pages/13.webp?v=e8a997c2ab1a" aria-label="Week 6 · Natural Language Processing"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-6.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 6 · Natural Language Processing</span></button>
+          <button type="button" class="disc" data-key="week-5" data-image="pages/12.webp?v=338c63fe544c" aria-label="Week 5 · Intelligent Systems"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-5.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 5 · Intelligent Systems</span></button>
+          <button type="button" class="disc" data-key="week-4" data-image="pages/11.webp?v=29fa73c1c6e3" aria-label="Week 4 · Basic Embedded Systems"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-4.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 4 · Basic Embedded Systems</span></button>
+          <button type="button" class="disc" data-key="week-3" data-image="pages/10.webp?v=22b75c1c16c3" aria-label="Week 3 · Computer Aided Design"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-3.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 3 · Computer Aided Design</span></button>
+          <button type="button" class="disc" data-key="week-2" data-image="pages/09.webp?v=60ec613fa5e7" aria-label="Week 2 · Working Foundation"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-2.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 2 · Working Foundation</span></button>
+          <button type="button" class="disc" data-key="week-1" data-image="pages/08.webp?v=9e9c99460074" aria-label="Week 1 · What Engineer Do?"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-1.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 1 · What Engineer Do?</span></button>
+        </div>
+        <div class="cd-bin"><i class="rack-wall" aria-hidden="true"></i>
+          <button type="button" class="disc" data-key="reflection" data-image="pages/23.webp" aria-label="Final Reflection"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><span class="member-star" aria-hidden="true"></span></span></button>
+          <button type="button" class="disc" data-key="members" data-image="pages/22.webp?v=be5298e05cd4" aria-label="A04 Members"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><span class="member-star" aria-hidden="true"></span></span></button>
+          <button type="button" class="disc" data-key="week-16" data-image="pages/25.webp?v=21da598157a6" aria-label="Week 16 · Final Project Presentations"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-16.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 16 · Final Project Presentations</span></button>
+          <button type="button" class="disc" data-key="week-15" data-image="pages/24.webp?v=8bff96d22f38" aria-label="Week 15 · Final Exam"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-15.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 15 · Final Exam</span></button>
+          <button type="button" class="disc" data-key="week-14" data-image="pages/21.webp?v=2cb651b83fb5" aria-label="Week 14 · Game Day"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-14.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 14 · Game Day</span></button>
+          <button type="button" class="disc" data-key="week-13" data-image="pages/20.webp?v=ecd3d72023a8" aria-label="Week 13 · Project Progress Presentation"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-13.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 13 · Project Progress Presentation</span></button>
+          <button type="button" class="disc" data-key="week-12" data-image="pages/19.webp?v=ecb986454074" aria-label="Week 12 · Operating Systems"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-12.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 12 · Operating Systems</span></button>
+          <button type="button" class="disc" data-key="week-11" data-image="pages/18.webp?v=0bad2a937448" aria-label="Week 11 · Network Security"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-11.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 11 · Network Security</span></button>
+          <button type="button" class="disc" data-key="week-10" data-image="pages/17.webp?v=02db85ebc7dd" aria-label="Week 10 · Build a Simple Game"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-10.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 10 · Build a Simple Game</span></button>
+          <button type="button" class="disc" data-key="week-9" data-image="pages/16.webp?v=72b0a6b9ca1a" aria-label="Week 9 · The Three Challenges"><span class="case-art" aria-hidden="true"><i class="sleeved-cd"></i><img src="pages/sleeve-9.webp" alt="" draggable="false"></span><span class="disc-topic" aria-hidden="true">Week 9 · The Three Challenges</span></button>
+        </div>
+      </div>
+      <p class="sr" id="player-status" role="status"></p>
+    </section>
+  </div>
+  </div>
+</main>
+<dialog id="screen" aria-labelledby="screen-title">
+<div class="music-air" aria-hidden="true"><span style="--lane:9%;--period:42s;--phase:-8s">♪</span><span style="--lane:22%;--period:55s;--phase:-36s">♫</span><span style="--lane:43%;--period:49s;--phase:-4s">♪</span><span style="--lane:63%;--period:57s;--phase:-47s">♩</span><span style="--lane:79%;--period:45s;--phase:-16s">♫</span><span style="--lane:93%;--period:52s;--phase:-30s">♪</span></div>
+  <div class="screen-bar">
+    <div class="now-playing"><span class="np-disc" aria-hidden="true"></span><h2 id="screen-title"></h2><span class="eq np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="track-dots" aria-hidden="true"></div>
+  </div>
+  <div class="screen-glow" aria-hidden="true"></div>
+  <div class="screen-art"><img id="screen-image" alt=""></div>
+  <div class="screen-controls">
+    <button id="previous-disc" type="button" hidden>← Previous Week</button>
+    <button id="eject" autofocus type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5l7.5 8.5h-15z" fill="currentColor"/><rect x="4.5" y="15.6" width="15" height="3.4" rx="1.2" fill="currentColor"/></svg> Eject</button>
+    <button id="next-disc" type="button" hidden></button>
+  </div>
+</dialog>
+</body>
+</html>
